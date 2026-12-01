@@ -547,13 +547,7 @@ export function AdminDashboardContent() {
       </nav>
 
       <div className="space-y-2 border-t border-white/10 p-4">
-        <Link
-          href="/"
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-        >
-          <Eye className="h-4 w-4" />
-          View storefront
-        </Link>
+        
         <button
           type="button"
           onClick={() => void signOutAdmin()}

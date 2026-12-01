@@ -32,7 +32,7 @@ export const faqs: FaqItem[] = [
   {
     question: "What bundles are available?",
     answer:
-      "Black Friday (1–30 November): mix & match 3 tubs £71.99, 4 tubs £94.99, 5 tubs £115.99. The 5-tub bundle includes free delivery. Outside the offer, bundles are 3 (£77.97), 4 (£103.96) and 5 (£129.95).",
+      "Mix & match bundles are 3 tubs (£77.97), 4 tubs (£103.96) and 5 tubs (£129.95). The 5-soup bundle includes free delivery. Black Friday (1–30 November) prices were 3 tubs £71.99, 4 tubs £94.99 and 5 tubs £115.99.",
   },
   {
     question: "Where do you deliver?",
@@ -42,12 +42,12 @@ export const faqs: FaqItem[] = [
   {
     question: "How much is delivery?",
     answer:
-      "Delivery is a flat rate of £19.99.",
+      "Delivery is a flat rate of £19.99. The 5-soup mix & match bundle includes free delivery.",
   },
   {
     question: "Is delivery still the same price if I order more?",
     answer:
-      "Yes — delivery stays £19.99 regardless of how many soups you order, within our online parcel limit.",
+      "Delivery stays £19.99 for individual tubs and for 3 or 4 soup bundles, within our online parcel limit. The 5-soup bundle includes free delivery.",
   },
   {
     question: "When will my Ready Soups arrive?",
@@ -105,7 +105,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Do you offer free delivery?",
     answer:
-      "No. Delivery is a flat rate of £19.99.",
+      "Yes, on the 5-soup mix & match bundle. Other Ready Soups orders have a flat delivery rate of £19.99.",
   },
   {
     question: "Do you offer gift cards?",

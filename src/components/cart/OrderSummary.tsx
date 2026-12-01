@@ -85,7 +85,7 @@ export function OrderSummary({
         <p className="text-[11px] leading-relaxed text-title/55">
           {readySoupDeliveryInfo.scheduleSummary}{" "}
           {cartHasBlackFridayFreeDelivery(items)
-            ? "Black Friday 5-tub bundle includes delivery."
+            ? "The 5-soup bundle includes free delivery."
             : readySoupDeliveryInfo.feeSummary}
         </p>
         <div className="border-t border-surface pt-3">

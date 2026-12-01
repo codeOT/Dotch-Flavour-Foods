@@ -1,6 +1,5 @@
 import type { MenuItem } from "@/lib/navigation";
 import type { CartItem } from "@/context/CartContext";
-import { isBlackFridayActive } from "@/lib/black-friday";
 import { getPriceForLitres, type LitreSize } from "@/lib/litre-sizes";
 import { formatPrice } from "@/lib/site";
 
@@ -33,7 +32,7 @@ export const readySoupDeliveryInfo = {
   weekendNote:
     "Orders placed from Friday to Sunday are delivered on the following Tuesday.",
   fee: DELIVERY_FEE,
-  feeSummary: `Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}.`,
+  feeSummary: `Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}. The 5-soup bundle includes free delivery.`,
 } as const;
 
 export type DeliveryMethod = "delivery" | "pickup";
@@ -131,7 +130,6 @@ export function getCartReadySoupLitres(items: CartLikeItem[]): number {
 }
 
 export function cartHasBlackFridayFreeDelivery(items: CartLikeItem[]): boolean {
-  if (!isBlackFridayActive()) return false;
   return items.some((item) => /^ready-soup-bundle-mix-5/.test(item.id));
 }
 

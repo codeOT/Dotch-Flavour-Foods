@@ -52,8 +52,8 @@ export const howItWorksSteps = [
     step: "02",
     title: "Checkout online",
     description: isBlackFridayActive()
-      ? "Pay securely by card. Delivery is £19.99 on 3 and 4 tub bundles, and included with the 5-tub Black Friday bundle."
-      : "Pay securely by card. Delivery is a flat rate of £19.99.",
+      ? "Pay securely by card. Delivery is £19.99 on 3 and 4 tub bundles, and included with the 5-soup bundle."
+      : "Pay securely by card. Delivery is a flat rate of £19.99, and included with the 5-soup bundle.",
   },
   {
     step: "03",
@@ -314,6 +314,7 @@ const readySoupBundlesBase: ReadySoupBundle[] = [
       "Choose any five flavours. Perfect for parties, events, and large family meals.",
     soupCount: 5,
     price: 129.95,
+    includesGift: "free delivery",
     image: "/assets/images/5 bundles.png",
   },
 ];

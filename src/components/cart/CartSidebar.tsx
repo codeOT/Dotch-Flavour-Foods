@@ -259,7 +259,7 @@ export function CartSidebar() {
                 <p className="mb-3 text-[11px] leading-relaxed text-title/55">
                   {`${readySoupDeliveryInfo.scheduleSummary} ${
                     cartHasBlackFridayFreeDelivery(items)
-                      ? "Black Friday 5-tub bundle includes delivery."
+                      ? "The 5-soup bundle includes free delivery."
                       : readySoupDeliveryInfo.feeSummary
                   }`}
                 </p>

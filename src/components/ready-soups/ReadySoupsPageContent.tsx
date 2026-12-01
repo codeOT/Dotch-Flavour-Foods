@@ -199,8 +199,7 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
                 </p>
                 <p>
                   <span className="font-semibold text-secondary">Delivery:</span>{" "}
-                  a flat rate of {formatPrice(DELIVERY_FEE)}
-                  {blackFriday ? " — free on 5 tubs." : "."}
+                  a flat rate of {formatPrice(DELIVERY_FEE)} — free with the 5-soup bundle.
                 </p>
               </div>
             </div>
@@ -300,7 +299,7 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
               description={
                 blackFriday
                   ? `Choose 3, 4 or 5 soups and mix any flavours. ${blackFridayPromo.intro} Minimum online order is ${READY_SOUP_MIN_ORDER} soups.`
-                  : `Choose 3, 4 or 5 soups and mix any flavours. Minimum online order is ${READY_SOUP_MIN_ORDER} soups. Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}.`
+                  : `Choose 3, 4 or 5 soups and mix any flavours. Minimum online order is ${READY_SOUP_MIN_ORDER} soups. Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}, and free with the 5-soup bundle.`
               }
               light
             />
@@ -334,7 +333,7 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
                 <p className="mb-6 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
                   Mix flavours in a 3, 4 or 5 bundle (minimum {READY_SOUP_MIN_ORDER} online).{" "}
                   {readySoupDeliveryInfo.scheduleSummary} Delivery is a flat rate of{" "}
-                  {formatPrice(DELIVERY_FEE)}.
+                  {formatPrice(DELIVERY_FEE)}, and free with the 5-soup bundle.
                 </p>
                 <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                   <Button type="button" onClick={openCart} variant="white" fullWidth className="sm:w-auto">

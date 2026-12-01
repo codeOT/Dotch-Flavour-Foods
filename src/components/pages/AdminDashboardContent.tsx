@@ -94,6 +94,9 @@ type DashboardResponse = {
 };
 
 const DASHBOARD_STORAGE_KEY = "dotch-admin-dashboard-v1";
+const ORDERS_PAGE_SIZE = 10;
+
+type AdminOrder = DashboardResponse["recentOrders"][number];
 
 const NAV: { id: AdminSection; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -272,6 +275,11 @@ export function AdminDashboardContent() {
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null);
   const [sendingFeedback, setSendingFeedback] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState("");
+  const [orderPage, setOrderPage] = useState(1);
+  const [pagedOrders, setPagedOrders] = useState<AdminOrder[]>([]);
+  const [ordersTotal, setOrdersTotal] = useState(0);
+  const [ordersTotalPages, setOrdersTotalPages] = useState(1);
+  const [ordersLoading, setOrdersLoading] = useState(false);
 
   async function updateOrderStatus(orderNumber: string, status: OrderStatus) {
     setUpdatingOrder(orderNumber);
@@ -303,6 +311,13 @@ export function AdminDashboardContent() {
           ),
         };
       });
+      setPagedOrders((current) =>
+        current.map((order) =>
+          order.orderNumber === payload.order!.orderNumber
+            ? { ...order, status: payload.order!.status }
+            : order,
+        ),
+      );
       const emailNote = payload.emailSent
         ? " Customer email sent."
         : payload.order.status === "paid"
@@ -337,17 +352,23 @@ export function AdminDashboardContent() {
         return;
       }
 
+      const sentAt = payload.feedbackEmailSentAt ?? new Date().toISOString();
       setData((current) => {
         if (!current) return current;
         return {
           ...current,
           recentOrders: current.recentOrders.map((order) =>
             order.orderNumber === orderNumber
-              ? { ...order, feedbackEmailSentAt: payload.feedbackEmailSentAt ?? new Date().toISOString() }
+              ? { ...order, feedbackEmailSentAt: sentAt }
               : order,
           ),
         };
       });
+      setPagedOrders((current) =>
+        current.map((order) =>
+          order.orderNumber === orderNumber ? { ...order, feedbackEmailSentAt: sentAt } : order,
+        ),
+      );
       setStatusMessage(
         `Feedback email sent to ${payload.email ?? "the customer"} for ${orderNumber}. Their reply will appear under Feedback.`,
       );
@@ -410,6 +431,45 @@ export function AdminDashboardContent() {
     };
   }, [router]);
 
+  useEffect(() => {
+    if (section !== "orders") return;
+
+    let cancelled = false;
+
+    async function loadOrders() {
+      setOrdersLoading(true);
+      try {
+        const res = await fetch(
+          `/api/admin/orders?page=${orderPage}&limit=${ORDERS_PAGE_SIZE}`,
+        );
+        const payload = (await res.json()) as {
+          orders?: AdminOrder[];
+          total?: number;
+          totalPages?: number;
+          error?: string;
+        };
+        if (!res.ok) {
+          if (!cancelled) setStatusMessage(payload.error ?? "Unable to load orders.");
+          return;
+        }
+        if (!cancelled) {
+          setPagedOrders(payload.orders ?? []);
+          setOrdersTotal(payload.total ?? 0);
+          setOrdersTotalPages(Math.max(1, payload.totalPages ?? 1));
+        }
+      } catch {
+        if (!cancelled) setStatusMessage("Unable to load orders.");
+      } finally {
+        if (!cancelled) setOrdersLoading(false);
+      }
+    }
+
+    void loadOrders();
+    return () => {
+      cancelled = true;
+    };
+  }, [section, orderPage]);
+
   const maxRevenue = useMemo(() => {
     const values = data?.monthlyRevenue.map((x) => x.revenue) ?? [];
     return Math.max(1, ...values);
@@ -452,7 +512,7 @@ export function AdminDashboardContent() {
   const sectionTitle = NAV.find((item) => item.id === section)?.label ?? "Overview";
 
   const sidebar = (
-    <aside className="flex h-full min-h-screen w-full flex-col bg-neutral-950 text-white lg:w-[17.5rem]">
+    <aside className="flex h-screen w-full flex-col bg-neutral-950 text-white lg:w-[17.5rem]">
       <div className="border-b border-white/10 px-5 py-6">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#cf5c0b]">
           {siteConfig.name}
@@ -508,7 +568,7 @@ export function AdminDashboardContent() {
 
   return (
     <div className="min-h-screen bg-[#f3f3f3] lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-      <div className="hidden lg:block">{sidebar}</div>
+      <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:self-start">{sidebar}</div>
 
       {mobileNavOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -781,7 +841,20 @@ export function AdminDashboardContent() {
                       </tr>
                     </thead>
                     <tbody>
-                      {data.recentOrders.map((order) => {
+                      {ordersLoading ? (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-8 text-center text-sm text-neutral-500">
+                            Loading orders…
+                          </td>
+                        </tr>
+                      ) : pagedOrders.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-8 text-center text-sm text-neutral-500">
+                            No orders yet.
+                          </td>
+                        </tr>
+                      ) : (
+                      pagedOrders.map((order) => {
                         const status = normalizeOrderStatus(order.status);
                         const canEdit = status !== "pending" && status !== "failed";
                         return (
@@ -857,9 +930,41 @@ export function AdminDashboardContent() {
                             </td>
                           </tr>
                         );
-                      })}
+                      })
+                      )}
                     </tbody>
                   </table>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-600">
+                <p>
+                  {ordersTotal === 0
+                    ? "0 orders"
+                    : `${(orderPage - 1) * ORDERS_PAGE_SIZE + 1}–${Math.min(
+                        orderPage * ORDERS_PAGE_SIZE,
+                        ordersTotal,
+                      )} of ${ordersTotal}`}
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={orderPage <= 1 || ordersLoading}
+                    onClick={() => setOrderPage((page) => Math.max(1, page - 1))}
+                    className="rounded-full border border-neutral-200 bg-white px-4 py-1.5 font-semibold text-neutral-800 disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+                  <span className="min-w-[5.5rem] text-center">
+                    Page {orderPage} of {ordersTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={orderPage >= ordersTotalPages || ordersLoading}
+                    onClick={() => setOrderPage((page) => page + 1)}
+                    className="rounded-full border border-neutral-200 bg-white px-4 py-1.5 font-semibold text-neutral-800 disabled:opacity-40"
+                  >
+                    Next
+                  </button>
                 </div>
               </div>
             </div>

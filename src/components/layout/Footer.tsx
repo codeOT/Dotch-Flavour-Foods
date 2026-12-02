@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 import { footerLinks } from "@/lib/navigation";
+import { isBlackFridayActive } from "@/lib/black-friday";
+import { isChristmasPromoActive } from "@/lib/christmas-promo";
 import { siteConfig } from "@/lib/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { StaggerContainer, StaggerItem } from "@/components/motion/Stagger";
@@ -97,16 +99,31 @@ export function Footer() {
                 Explore
               </h5>
               <ul className="space-y-2.5 text-sm">
-                {footerLinks.ourLinks.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-white/75 transition hover:translate-x-1 hover:text-white"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {footerLinks.ourLinks.map((link) => {
+                  if (link.label === "Black Friday" && !isBlackFridayActive()) {
+                    if (!isChristmasPromoActive()) return null;
+                    return (
+                      <li key="christmas-gift">
+                        <Link
+                          href="/ready-to-eat-soups#bundles"
+                          className="text-white/75 transition hover:translate-x-1 hover:text-white"
+                        >
+                          Christmas Gift
+                        </Link>
+                      </li>
+                    );
+                  }
+                  return (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-white/75 transition hover:translate-x-1 hover:text-white"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </StaggerItem>
             <StaggerItem>

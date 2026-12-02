@@ -77,10 +77,27 @@
   .animate-cta-pulse {
     animation: cta-pulse 1.6s ease-in-out infinite;
   }
+
+  @keyframes christmas-outline {
+    0%,
+    100% {
+      border-color: #c41e3a;
+      box-shadow: 0 0 0 3px #1f7a3a, 0 0 0 6px rgb(196 30 58 / 0);
+    }
+    50% {
+      border-color: #1f7a3a;
+      box-shadow: 0 0 0 3px #c41e3a, 0 0 0 10px rgb(31 122 58 / 0);
+    }
+  }
+
+  .animate-christmas-outline {
+    animation: christmas-outline 2.2s ease-in-out infinite;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-cta-pulse {
+  .animate-cta-pulse,
+  .animate-christmas-outline {
     animation: none;
   }
 }

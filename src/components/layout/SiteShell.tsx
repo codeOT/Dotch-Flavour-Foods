@@ -11,6 +11,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CookieConsentProvider } from "@/context/CookieConsentContext";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { BlackFridayPopup } from "@/components/home/BlackFridayPopup";
+import { ChristmasPromoPopup } from "@/components/home/ChristmasPromoPopup";
 
 const AUTH_PATHS = new Set(["/sign-in", "/sign-up", "/forgot-username"]);
 
@@ -43,6 +44,7 @@ export function SiteShell({ children }: SiteShellProps) {
               <Footer />
               <CartSidebar />
               <BlackFridayPopup />
+              <ChristmasPromoPopup />
             </div>
           )}
           <CookieBanner />

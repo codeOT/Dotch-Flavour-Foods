@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { HalalIcon } from "@/components/ui/HalalIcon";
 import { blackFridayPromo, isBlackFridayActive } from "@/lib/black-friday";
+import { christmasPromo, isChristmasPromoActive } from "@/lib/christmas-promo";
 import { easeOut } from "@/lib/motion";
 
 const heroStagger: Variants = {
@@ -85,6 +86,7 @@ const guarantees = [
 
 export function HeroSection() {
   const blackFriday = isBlackFridayActive();
+  const christmas = isChristmasPromoActive();
 
   return (
     <section className="relative w-full overflow-hidden">
@@ -172,11 +174,23 @@ export function HeroSection() {
           >
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-2 [&>div]:w-full sm:[&>div]:w-auto">
               <Button
-                href={blackFriday ? blackFridayPromo.path : "/ready-to-eat-soups"}
+                href={
+                  blackFriday
+                    ? blackFridayPromo.path
+                    : christmas
+                      ? christmasPromo.path
+                      : "/ready-to-eat-soups"
+                }
                 fullWidth
-                className={`!bg-secondary hover:!bg-secondary/90 ${blackFriday ? "animate-cta-pulse" : ""}`}
+                className={`!bg-secondary hover:!bg-secondary/90 ${
+                  blackFriday || christmas ? "animate-cta-pulse" : ""
+                }`}
               >
-                {blackFriday ? "Shop Black Friday" : "Shop Ready Soups"}
+                {blackFriday
+                  ? "Shop Black Friday"
+                  : christmas
+                    ? "Shop the Christmas gift"
+                    : "Shop Ready Soups"}
                 <ArrowRight className="h-4 w-4 shrink-0" />
               </Button>
               <Button

@@ -36,6 +36,7 @@ import {
   readySoupDeliveryInfo,
 } from "@/lib/cart-utils";
 import { blackFridayPromo, isBlackFridayActive } from "@/lib/black-friday";
+import { christmasPromo, isChristmasPromoActive } from "@/lib/christmas-promo";
 import { formatPrice } from "@/lib/site";
 
 function SectionHeading({
@@ -132,17 +133,24 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
   const { openCart } = useCart();
   const readySoupBundles = getReadySoupBundles();
   const blackFriday = isBlackFridayActive();
+  const christmas = isChristmasPromoActive();
   const [activeBundle, setActiveBundle] = useState<ReadySoupBundle | null>(null);
 
   return (
     <>
-      {blackFriday && (
+      {blackFriday ? (
         <div className="bg-secondary text-white">
           <p className="container-fluid py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.22em]">
             Black Friday · {blackFridayPromo.dates} · Mix any flavour · Free delivery on 5 tubs
           </p>
         </div>
-      )}
+      ) : christmas ? (
+        <div className="bg-primary-dark text-white">
+          <p className="container-fluid py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.22em]">
+            Christmas gift · {christmasPromo.dates} · Five tubs · Free delivery
+          </p>
+        </div>
+      ) : null}
 
       {/* Hero */}
       <section className="relative overflow-x-clip bg-gradient-to-b from-primary-dark via-forest to-primary-dark py-10 text-white sm:py-16 lg:py-24">
@@ -294,12 +302,26 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
         <div className="container-fluid min-w-0">
           <div className="mx-auto w-full max-w-5xl">
             <SectionHeading
-              eyebrow={blackFriday ? "Black Friday · 1–30 November" : "Save more"}
-              title={blackFriday ? "Black Friday mix & match" : "Mix & match bundles"}
+              eyebrow={
+                blackFriday
+                  ? "Black Friday · 1–30 November"
+                  : christmas
+                    ? `Christmas gift · ${christmasPromo.dates}`
+                    : "Save more"
+              }
+              title={
+                blackFriday
+                  ? "Black Friday mix & match"
+                  : christmas
+                    ? "Christmas gift · five tubs"
+                    : "Mix & match bundles"
+              }
               description={
                 blackFriday
                   ? `Choose 3, 4 or 5 soups and mix any flavours. ${blackFridayPromo.intro} Minimum online order is ${READY_SOUP_MIN_ORDER} soups.`
-                  : `Choose 3, 4 or 5 soups and mix any flavours. Minimum online order is ${READY_SOUP_MIN_ORDER} soups. Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}, and free with the 5-soup bundle.`
+                  : christmas
+                    ? `${christmasPromo.intro} ${christmasPromo.line} Minimum online order is ${READY_SOUP_MIN_ORDER} soups.`
+                    : `Choose 3, 4 or 5 soups and mix any flavours. Minimum online order is ${READY_SOUP_MIN_ORDER} soups. Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}, and free with the 5-soup bundle.`
               }
               light
             />

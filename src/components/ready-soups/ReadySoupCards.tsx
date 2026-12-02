@@ -13,6 +13,7 @@ import {
 } from "@/lib/ready-soups";
 import { CartQuantityControls } from "@/components/cart/CartQuantityControls";
 import { READY_SOUP_MIN_ORDER } from "@/lib/cart-utils";
+import { isChristmasPromoActive } from "@/lib/christmas-promo";
 
 export function ReadySoupProductCard({
   product,
@@ -81,8 +82,16 @@ export function ReadySoupBundleCard({
   bundle: ReadySoupBundle;
   onBuild?: (bundle: ReadySoupBundle) => void;
 }) {
+  const christmasOutline = bundle.soupCount === 5 && isChristmasPromoActive();
+
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white p-6 text-title shadow-sm">
+    <article
+      className={`relative flex h-full flex-col overflow-hidden rounded-2xl bg-white p-6 text-title shadow-sm ${
+        christmasOutline
+          ? "animate-christmas-outline border-2 border-[#c41e3a]"
+          : "border border-white/10"
+      }`}
+    >
       {bundle.badge && (
         <span className="absolute right-4 top-4 z-10 rounded-full bg-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
           {bundle.badge}

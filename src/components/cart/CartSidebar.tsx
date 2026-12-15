@@ -20,6 +20,8 @@ import {
   readySoupDeliveryInfo,
 } from "@/lib/cart-utils";
 import { formatPrice } from "@/lib/site";
+import { isHolidayBreakActive } from "@/lib/holiday-break";
+import { holidayBreakOrderWhatsAppHref } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/Button";
 
 function QuantityControl({
@@ -71,8 +73,9 @@ export function CartSidebar() {
   const total = getOrderTotal(subtotal, deliveryMethod, items);
   const readySoupUnits = getReadySoupUnitCount(items);
   const readySoupOk = meetsReadySoupMinimum(items);
+  const onBreak = isHolidayBreakActive();
   const showReadySoupWarning = cartHasReadySoups(items) && !readySoupOk;
-  const showFreshMenuWarning = items.length > 0 && !cartIsOnlineCheckoutEligible(items);
+  const showFreshMenuWarning = !onBreak && items.length > 0 && !cartIsOnlineCheckoutEligible(items);
   const cartWeightKg = getCartWeightKg(items);
 
   return (
@@ -275,19 +278,31 @@ export function CartSidebar() {
                   </p>
                 )}
                 <div className="space-y-2">
-                  <Button
-                    href="/shop/checkout"
-                    fullWidth
-                    onNavigate={closeCart}
-                    disabled={showReadySoupWarning || showFreshMenuWarning}
-                    className={
-                      showReadySoupWarning || showFreshMenuWarning
-                        ? "pointer-events-none opacity-50"
-                        : undefined
-                    }
-                  >
-                    Proceed to checkout
-                  </Button>
+                  {onBreak ? (
+                    <Button
+                      href={holidayBreakOrderWhatsAppHref(items)}
+                      fullWidth
+                      onNavigate={closeCart}
+                      disabled={showReadySoupWarning}
+                      className={showReadySoupWarning ? "pointer-events-none opacity-50" : undefined}
+                    >
+                      Place an order
+                    </Button>
+                  ) : (
+                    <Button
+                      href="/shop/checkout"
+                      fullWidth
+                      onNavigate={closeCart}
+                      disabled={showReadySoupWarning || showFreshMenuWarning}
+                      className={
+                        showReadySoupWarning || showFreshMenuWarning
+                          ? "pointer-events-none opacity-50"
+                          : undefined
+                      }
+                    >
+                      Proceed to checkout
+                    </Button>
+                  )}
                   <Button href="/" variant="outline" fullWidth onNavigate={closeCart}>
                     Continue shopping
                   </Button>

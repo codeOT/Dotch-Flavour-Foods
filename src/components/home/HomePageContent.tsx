@@ -2,7 +2,6 @@
 
 import { AboutUsSection } from "@/components/home/AboutUsSection";
 import { BlackFridaySection } from "@/components/home/BlackFridaySection";
-import { ChristmasPromoSection } from "@/components/home/ChristmasPromoSection";
 import { CateringCtaSection } from "@/components/home/CateringCtaSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { HeroSection } from "@/components/home/HeroSection";
@@ -18,7 +17,6 @@ export function HomePageContent({ reviews }: { reviews: PublicReview[] }) {
   return (
     <div className="w-full min-w-0 overflow-x-clip">
       <HeroSection />
-      <ChristmasPromoSection />
       <BlackFridaySection />
       <HowItWorksSection />
       <ProductCatalogSection />

@@ -30,14 +30,16 @@ import { useCart } from "@/context/CartContext";
 import { ReadySoupBundleBuilder } from "@/components/ready-soups/ReadySoupBundleBuilder";
 import {
   DELIVERY_FEE,
+  meetsReadySoupMinimum,
   READY_SOUP_MIN_ORDER,
   READY_SOUP_ORDER_DAYS,
   READY_SOUP_ORDER_WINDOW,
   readySoupDeliveryInfo,
 } from "@/lib/cart-utils";
 import { blackFridayPromo, isBlackFridayActive } from "@/lib/black-friday";
-import { christmasPromo, isChristmasPromoActive } from "@/lib/christmas-promo";
 import { formatPrice } from "@/lib/site";
+import { isHolidayBreakActive } from "@/lib/holiday-break";
+import { holidayBreakOrderWhatsAppHref } from "@/lib/whatsapp";
 
 function SectionHeading({
   eyebrow,
@@ -130,10 +132,11 @@ function GuidanceCard({
 }
 
 export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) {
-  const { openCart } = useCart();
+  const { openCart, items } = useCart();
+  const onBreak = isHolidayBreakActive();
+  const canOrder = items.length > 0 && meetsReadySoupMinimum(items);
   const readySoupBundles = getReadySoupBundles();
   const blackFriday = isBlackFridayActive();
-  const christmas = isChristmasPromoActive();
   const [activeBundle, setActiveBundle] = useState<ReadySoupBundle | null>(null);
 
   return (
@@ -142,12 +145,6 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
         <div className="bg-secondary text-white">
           <p className="container-fluid py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.22em]">
             Black Friday · {blackFridayPromo.dates} · Mix any flavour · Free delivery on 5 tubs
-          </p>
-        </div>
-      ) : christmas ? (
-        <div className="bg-primary-dark text-white">
-          <p className="container-fluid py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.22em]">
-            Christmas gift · {christmasPromo.dates} · Five tubs · Free delivery
           </p>
         </div>
       ) : null}
@@ -303,25 +300,13 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
           <div className="mx-auto w-full max-w-5xl">
             <SectionHeading
               eyebrow={
-                blackFriday
-                  ? "Black Friday · 1–30 November"
-                  : christmas
-                    ? `Christmas gift · ${christmasPromo.dates}`
-                    : "Save more"
+                blackFriday ? "Black Friday · 1–30 November" : "Save more"
               }
-              title={
-                blackFriday
-                  ? "Black Friday mix & match"
-                  : christmas
-                    ? "Christmas gift · five tubs"
-                    : "Mix & match bundles"
-              }
+              title={blackFriday ? "Black Friday mix & match" : "Mix & match bundles"}
               description={
                 blackFriday
                   ? `Choose 3, 4 or 5 soups and mix any flavours. ${blackFridayPromo.intro} Minimum online order is ${READY_SOUP_MIN_ORDER} soups.`
-                  : christmas
-                    ? `${christmasPromo.intro} ${christmasPromo.line} Minimum online order is ${READY_SOUP_MIN_ORDER} soups.`
-                    : `Choose 3, 4 or 5 soups and mix any flavours. Minimum online order is ${READY_SOUP_MIN_ORDER} soups. Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}, and free with the 5-soup bundle.`
+                  : `Choose 3, 4 or 5 soups and mix any flavours. Minimum online order is ${READY_SOUP_MIN_ORDER} soups. Delivery is a flat rate of ${formatPrice(DELIVERY_FEE)}, and free with the 5-soup bundle.`
               }
               light
             />
@@ -361,14 +346,28 @@ export function ReadySoupsPageContent({ reviews }: { reviews: PublicReview[] }) 
                   <Button type="button" onClick={openCart} variant="white" fullWidth className="sm:w-auto">
                     View cart
                   </Button>
-                  <Button
-                    href="/shop/checkout"
-                    variant="outline"
-                    fullWidth
-                    className="sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary"
-                  >
-                    Checkout
-                  </Button>
+                  {onBreak ? (
+                    <Button
+                      href={canOrder ? holidayBreakOrderWhatsAppHref(items) : undefined}
+                      disabled={!canOrder}
+                      variant="outline"
+                      fullWidth
+                      className={`sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary ${
+                        canOrder ? "" : "pointer-events-none opacity-50"
+                      }`}
+                    >
+                      Place an order
+                    </Button>
+                  ) : (
+                    <Button
+                      href="/shop/checkout"
+                      variant="outline"
+                      fullWidth
+                      className="sm:w-auto !border-white !text-white hover:!bg-white hover:!text-primary"
+                    >
+                      Checkout
+                    </Button>
+                  )}
                 </div>
               </div>
 

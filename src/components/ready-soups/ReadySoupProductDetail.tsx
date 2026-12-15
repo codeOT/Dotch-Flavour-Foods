@@ -16,7 +16,10 @@ import {
   readySoupToCartItem,
   type ReadySoupProduct,
 } from "@/lib/ready-soups";
-import { READY_SOUP_MIN_ORDER } from "@/lib/cart-utils";
+import { meetsReadySoupMinimum, READY_SOUP_MIN_ORDER } from "@/lib/cart-utils";
+import { isHolidayBreakActive } from "@/lib/holiday-break";
+import { holidayBreakOrderWhatsAppHref } from "@/lib/whatsapp";
+import { useCart } from "@/context/CartContext";
 import { slideLeft, slideRight } from "@/lib/motion";
 
 function DetailPanel({
@@ -47,6 +50,10 @@ function AnimatedBulletItem({ children }: { children: React.ReactNode }) {
 }
 
 export function ReadySoupProductDetail({ product }: { product: ReadySoupProduct }) {
+  const { items } = useCart();
+  const onBreak = isHolidayBreakActive();
+  const canOrder = items.length > 0 && meetsReadySoupMinimum(items);
+
   return (
     <section className="py-12 sm:py-16">
       <div className="container-fluid">
@@ -124,8 +131,19 @@ export function ReadySoupProductDetail({ product }: { product: ReadySoupProduct 
                 </motion.div>
               </StaggerItem>
               <StaggerItem>
-                <Button href="/shop/checkout" fullWidth className="mb-8 sm:w-auto">
-                  Order now
+                <Button
+                  href={
+                    onBreak
+                      ? canOrder
+                        ? holidayBreakOrderWhatsAppHref(items)
+                        : undefined
+                      : "/shop/checkout"
+                  }
+                  disabled={onBreak && !canOrder}
+                  fullWidth
+                  className={`mb-8 sm:w-auto ${onBreak && !canOrder ? "pointer-events-none opacity-50" : ""}`}
+                >
+                  {onBreak ? "Place an order" : "Order now"}
                 </Button>
               </StaggerItem>
             </StaggerContainer>

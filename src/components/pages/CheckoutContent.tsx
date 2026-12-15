@@ -19,6 +19,8 @@ import {
 } from "@/lib/cart-utils";
 
 import { siteConfig } from "@/lib/site";
+import { isHolidayBreakActive } from "@/lib/holiday-break";
+import { holidayBreakOrderWhatsAppHref } from "@/lib/whatsapp";
 
 import {
   CHECKOUT_IDEMPOTENCY_HEADER,
@@ -152,11 +154,21 @@ export function CheckoutContent() {
 
 
   useEffect(() => {
-    if (isHydrated && items.length === 0) {
+    if (!isHydrated) return;
+    if (isHolidayBreakActive()) {
+      if (items.length > 0 && meetsReadySoupMinimum(items)) {
+        window.location.replace(holidayBreakOrderWhatsAppHref(items));
+        return;
+      }
+      openCart();
+      router.replace("/");
+      return;
+    }
+    if (items.length === 0) {
       openCart();
       router.replace("/");
     }
-  }, [isHydrated, items.length, router, openCart]);
+  }, [isHydrated, items, router, openCart]);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -262,7 +274,7 @@ export function CheckoutContent() {
     );
   }
 
-  if (items.length === 0) return null;
+  if (isHolidayBreakActive() || items.length === 0) return null;
 
   const readySoupUnits = getReadySoupUnitCount(items);
   const deliveryMethod = getCheckoutDeliveryMethod(items);

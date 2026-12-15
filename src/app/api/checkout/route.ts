@@ -27,6 +27,7 @@ import { getReadySoupBundleByCount } from "@/lib/ready-soups";
 import { getRequestIp, rateLimit, tooManyRequests } from "@/lib/rate-limit";
 import { cacheDeletePrefix } from "@/lib/request-cache";
 import { Order } from "@/models/Order";
+import { isHolidayBreakActive } from "@/lib/holiday-break";
 
 type CheckoutItem = {
   id: string;
@@ -65,6 +66,15 @@ export async function POST(request: Request) {
       return tooManyRequests(
         limited.retryAfterSec,
         "Too many checkout attempts. Please wait a moment and try again.",
+      );
+    }
+
+    if (isHolidayBreakActive()) {
+      return NextResponse.json(
+        {
+          error: "Please place your order on WhatsApp.",
+        },
+        { status: 403 },
       );
     }
 

@@ -87,8 +87,8 @@ export function Button({
         event.preventDefault();
         return;
       }
-      setInternalLoading(true);
       onNavigate?.();
+      if (!isExternal) setInternalLoading(true);
     };
 
     if (isExternal) {

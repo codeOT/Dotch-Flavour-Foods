@@ -26,6 +26,13 @@
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    scroll-padding-top: calc(4rem + var(--store-banner-h, 0px));
+  }
+
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-top: calc(5rem + var(--store-banner-h, 0px));
+    }
   }
 
   body {

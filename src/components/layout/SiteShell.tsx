@@ -6,11 +6,13 @@ import { CartProvider } from "@/context/CartContext";
 import { CartSidebar } from "@/components/cart/CartSidebar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { PhysicalStoreBanner } from "@/components/layout/PhysicalStoreBanner";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CookieConsentProvider } from "@/context/CookieConsentContext";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { BlackFridayPopup } from "@/components/home/BlackFridayPopup";
+import { isHolidayBreakActive } from "@/lib/holiday-break";
 const AUTH_PATHS = new Set(["/sign-in", "/sign-up", "/forgot-username"]);
 
 type SiteShellProps = {
@@ -36,7 +38,14 @@ export function SiteShell({ children }: SiteShellProps) {
                 onToggleMobile={() => setMobileOpen((open) => !open)}
                 onCloseMobile={() => setMobileOpen(false)}
               />
-              <main className="min-w-0 overflow-x-clip pt-16 sm:pt-20">
+              <main
+                className={`min-w-0 overflow-x-clip ${
+                  isHolidayBreakActive()
+                    ? "pt-[calc(4rem+var(--store-banner-h,3.25rem))] sm:pt-[calc(5rem+var(--store-banner-h,2.75rem))]"
+                    : "pt-16 sm:pt-20"
+                }`}
+              >
+                <PhysicalStoreBanner />
                 <PageTransition>{children}</PageTransition>
               </main>
               <Footer />
